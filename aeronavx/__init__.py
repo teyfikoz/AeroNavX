@@ -1,6 +1,16 @@
 from .core.airports import get as get_airport
 from .core.airports import get_by_iata, get_by_icao
 from .core.airports import search_by_name as search_airports_by_name
+from .core.destination_intelligence import (
+    AirportTravelProfile,
+    DestinationIntelligence,
+    RouteTourismProfile,
+    airport_travel_profile,
+    route_travel_type,
+    top_backpacker_airports,
+    top_business_airports,
+    top_romance_airports,
+)
 from .core.distance import distance, distance_km, distance_mi, distance_nmi
 from .core.emissions import estimate_co2_kg_by_codes as estimate_co2_kg_for_segment
 from .core.emissions_advanced import (
