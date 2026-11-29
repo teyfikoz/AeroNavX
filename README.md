@@ -7,6 +7,11 @@
 [![CI](https://github.com/teyfikoz/AeroNavX/actions/workflows/ci.yml/badge.svg)](https://github.com/teyfikoz/AeroNavX/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![GitHub Sponsors](https://img.shields.io/github/sponsors/teyfikoz?label=Sponsor&logo=GitHub)](https://github.com/sponsors/teyfikoz)
+
+## Support the Project
+
+If AeroNavX powers your aviation app or saves you hours of data wrangling, consider [sponsoring on GitHub](https://github.com/sponsors/teyfikoz). It helps fund data updates, new features, and ongoing maintenance.
 
 ## Installation
 
