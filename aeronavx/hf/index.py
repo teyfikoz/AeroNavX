@@ -117,19 +117,20 @@ class AirportIndex:
         query_embeddings = np.asarray(query_embeddings)
         if query_embeddings.ndim == 2:
             query_embeddings = query_embeddings[0]
-        query_embeddings = query_embeddings.reshape(1, -1)
-        query_embeddings = _normalize_embeddings(query_embeddings)[0]
+        # Normalize as (1, dims) matrix, then extract the vector for dot-product use
+        query_mat = _normalize_embeddings(query_embeddings.reshape(1, -1))  # (1, dims)
+        query_vec = query_mat[0]  # (dims,) — for dot product
 
         if self._faiss_index is not None:
             top_k = min(top_k, len(self.records))
             scores, indices = self._faiss_index.search(
-                query_embeddings.astype("float32"),
+                query_mat.astype("float32"),  # FAISS requires (n_queries, dims)
                 top_k,
             )
             scores = scores[0]
             indices = indices[0]
         else:
-            scores = np.dot(self.embeddings, query_embeddings)
+            scores = np.dot(self.embeddings, query_vec)
             top_k = min(top_k, len(scores))
             if top_k == 0:
                 return []

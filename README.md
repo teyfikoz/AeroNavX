@@ -34,10 +34,10 @@ import aeronavx
 ist = aeronavx.get_airport("IST")   # Istanbul Airport
 jfk = aeronavx.get_airport("JFK")  # John F. Kennedy
 
-print(ist.name)        # Istanbul Airport
-print(ist.country)     # Turkey
-print(ist.latitude)    # 41.275278
-print(ist.longitude)   # 28.751944
+print(ist.name)         # Istanbul Airport
+print(ist.iso_country)  # TR
+print(ist.latitude_deg) # 41.275278
+print(ist.longitude_deg)# 28.751944
 
 # Distance between two airports
 dist = aeronavx.distance_km("IST", "JFK")
@@ -65,6 +65,32 @@ print(f"Flight time: {hours:.1f}h | CO2: {co2:.0f} kg/pax")
 | **Weather** | Live METAR and TAF data (no key needed) |
 | **Statistics** | Country, continent, global airport analytics |
 | **CLI** | `aeronavx IST JFK` command-line interface |
+| **🤖 AI Delay Predictor** | Real ML model trained on **1.2M actual BTS flights** (Jan 2019+2020) — 17 carriers, 353 airports, AUC 0.70. Lazy-loaded from HuggingFace Hub, zero config |
+
+## 🤖 AI Delay Predictor (v4.1 — Real Kaggle Data)
+
+Trained on **1,168,277 real US flight records** from the Bureau of Transportation Statistics
+(Kaggle: `divyansh22/flight-delay-prediction`). No synthetic data, no guesswork.
+
+```python
+from aeronavx.ml_model import DelayModelLoader
+
+loader = DelayModelLoader()
+result = loader.predict(
+    carrier="AA", origin="JFK", dest="LAX",
+    month=1, day_of_week=3, dep_hour=8, distance_km=3989
+)
+print(result)
+# {'delay_probability': 0.24, 'predicted_delay_min': 12, 'confidence': 'high',
+#  'carrier': 'AA', 'route': 'JFK→LAX', 'model': 'onnx_v2.0'}
+```
+
+**Model details:**
+- Dataset: 1.2M BTS flights (Jan 2019 + Jan 2020), 15.5% delay rate
+- Features: carrier, origin, dest, day_of_week, dep_hour, distance_km
+- Classifier AUC: **0.7005** on held-out test set
+- Model hosted: [`teyfikoz/aeronavx-delay-model`](https://huggingface.co/teyfikoz/aeronavx-delay-model) on HuggingFace Hub
+- Lazy-loaded on first call → cached locally at `~/.cache/aeronavx/`
 
 ---
 
@@ -88,7 +114,7 @@ for ap in results:
 
 # Airport object attributes
 print(ist.iata_code)     # IST
-print(ist.icao_code)     # LTFM
+print(ist.gps_code)      # LTFM  (ICAO code stored in gps_code field)
 print(ist.elevation_ft)  # 325
 print(ist.type)          # large_airport
 print(ist.continent)     # EU
@@ -101,21 +127,22 @@ print(ist.continent)     # EU
 ```python
 import aeronavx
 
-# All distance units
-km   = aeronavx.distance_km("IST", "SYD")
-mi   = aeronavx.distance_mi("IST", "SYD")
-nmi  = aeronavx.distance_nmi("IST", "SYD")
+# All distance units (pass IATA codes)
+ist = aeronavx.get_airport("IST")
+syd = aeronavx.get_airport("SYD")
 
+km  = aeronavx.distance(ist.latitude_deg, ist.longitude_deg,
+                         syd.latitude_deg, syd.longitude_deg, unit="km")
+mi  = aeronavx.distance(ist.latitude_deg, ist.longitude_deg,
+                         syd.latitude_deg, syd.longitude_deg, unit="mi")
+nmi = aeronavx.distance(ist.latitude_deg, ist.longitude_deg,
+                         syd.latitude_deg, syd.longitude_deg, unit="nmi")
 print(f"{km:.0f} km / {mi:.0f} mi / {nmi:.0f} nmi")
 # 14,356 km / 8,922 mi / 7,751 nmi
 
-# From Airport object
-ist = aeronavx.get_airport("IST")
-jfk = aeronavx.get_airport("JFK")
-print(f"{ist.distance_to(jfk):.0f} km")  # 9,390 km
-
-# Also: distance() returns km by default
-d = aeronavx.distance("CDG", "NRT")
+# Convenience wrappers accept IATA codes directly
+km2 = aeronavx.distance_km("IST", "JFK")
+print(f"IST → JFK: {km2:.0f} km")  # 9,390 km
 ```
 
 ---
@@ -243,9 +270,9 @@ print(taf)
 ```python
 import aeronavx
 
-# Country statistics
+# Country statistics (returns a CountryStats dataclass)
 turkey = aeronavx.get_country_stats("TR")
-print(f"Turkey: {turkey['total']} airports, {turkey['large']} large")
+print(f"Turkey: {turkey.total_airports} airports, {turkey.large_airports} large")
 
 # Continent statistics
 eu_stats = aeronavx.get_continent_stats("EU")

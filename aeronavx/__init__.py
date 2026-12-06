@@ -34,6 +34,14 @@ from .core.passenger_experience import (
     TravelDirection,
     calculate_jet_lag,
 )
+from .core.delay_predictor import (
+    DelayCause,
+    DelayPredictor,
+    DelayRisk,
+    DelayRiskResult,
+    WeatherRiskFactors,
+    predict_delay,
+)
 from .core.routing import estimate_flight_time_hours as estimate_flight_time
 from .core.routing import route_distance
 from .core.runways import (
@@ -94,7 +102,7 @@ def clear_semantic_search_cache() -> None:
     _semantic_engine = None
 
 
-__version__ = "3.1.0"
+__version__ = "4.1.0"
 
 __all__ = [
     "Airport",
@@ -153,4 +161,11 @@ __all__ = [
     "DataLoadError",
     "RoutingError",
     "WeatherDataError",
+    # v3.4.0 — Delay Prediction
+    "DelayPredictor",
+    "DelayRiskResult",
+    "DelayRisk",
+    "DelayCause",
+    "WeatherRiskFactors",
+    "predict_delay",
 ]

@@ -8,8 +8,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from ..core.airports import get
+from ..core.delay_predictor import DelayPredictor
 from ..core.distance import distance
 from ..core.emissions import estimate_co2_kg_by_codes
+from ..schemas import AirportSchema, DelayRiskSchema, HealthSchema
 from ..core.emissions_advanced import (
     AircraftType,
     FuelType,
@@ -25,7 +27,9 @@ from ..exceptions import AeroNavXError
 
 logger = logging.getLogger("aeronavx.api")
 
-app = FastAPI(title="AeroNavX API", description="AI aviation SDK API", version="3.1.0")
+from ..__init__ import __version__ as _SDK_VERSION
+
+app = FastAPI(title="AeroNavX API", description="AI aviation SDK API", version=_SDK_VERSION)
 
 # --- CORS ---
 app.add_middleware(
@@ -117,9 +121,9 @@ def _get_semantic_engine():
 # --- Endpoints ---
 
 
-@app.get("/health")
+@app.get("/health", response_model=HealthSchema)
 async def health():
-    return {"status": "ok", "service": "AeroNavX API", "version": "3.1.0"}
+    return HealthSchema(status="ok", service="AeroNavX API", version=_SDK_VERSION)
 
 
 @app.get("/airport/{code}")
@@ -338,6 +342,36 @@ async def hubs(
                 for hub in results
             ],
         }
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/delay", response_model=DelayRiskSchema)
+async def delay_risk(
+    from_code: str = Query(..., alias="from"),
+    to_code: str = Query(..., alias="to"),
+    hour: int = Query(None, ge=0, le=23, description="Departure hour UTC (0-23)"),
+    origin_metar: str = Query(None),
+    destination_metar: str = Query(None),
+    _auth: None = Depends(_verify_api_key),
+):
+    """Predict delay risk for a flight route."""
+    try:
+        from datetime import datetime, timezone as _tz
+        departure = None
+        if hour is not None:
+            now = datetime.now(_tz.utc)
+            departure = now.replace(hour=hour, minute=0, second=0, microsecond=0)
+
+        predictor = DelayPredictor()
+        result = predictor.predict(
+            from_code.upper(),
+            to_code.upper(),
+            departure=departure,
+            origin_metar=origin_metar,
+            destination_metar=destination_metar,
+        )
+        return DelayRiskSchema.from_result(result)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 

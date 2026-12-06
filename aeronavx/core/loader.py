@@ -205,13 +205,17 @@ def load_airports(
     except Exception as e:
         raise DataLoadError(f"Failed to load airports: {e}")
 
-    _airports = airports
-    _build_indices()
-    _loaded = True
+    # Only update the global cache when NO filters were requested.
+    # Filtered calls return a subset but must NOT corrupt the full dataset.
+    if not filters_requested:
+        _airports = airports
+        _build_indices()
+        _loaded = True
+        logger.info(f"Loaded {len(_airports)} airports (skipped {skipped})")
+    else:
+        logger.info(f"Filtered load returned {len(airports)} airports (skipped {skipped}); global cache unchanged")
 
-    logger.info(f"Loaded {len(_airports)} airports (skipped {skipped})")
-
-    return _airports
+    return airports
 
 
 def _build_indices() -> None:
