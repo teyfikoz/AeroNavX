@@ -60,7 +60,7 @@ jobs:
       - name: Install hf deps
         run: |
           python -m pip install --upgrade pip
-          pip install -e .[hf,dev]
+          pip install -e .[hf,dev,mcp]
       - name: Pytest (hf)
         env:
           AERONAVX_RUN_REAL_MODEL_TESTS: "0"

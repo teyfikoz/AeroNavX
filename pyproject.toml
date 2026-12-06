@@ -55,7 +55,7 @@ hf = [
     "accelerate>=0.24",
 ]
 mcp = [
-    "mcp>=1.0",
+    "mcp>=1.0,<2.0",
     "pydantic>=2.0",
 ]
 all = [
@@ -72,7 +72,7 @@ all = [
     "huggingface_hub>=0.20",
     "datasets>=2.16",
     "accelerate>=0.24",
-    "mcp>=1.0",
+    "mcp>=1.0,<2.0",
     "pydantic>=2.0",
 ]
 
