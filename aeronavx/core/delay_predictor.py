@@ -21,8 +21,7 @@ from typing import Optional
 
 from ..core.airports import get as get_airport
 from ..core.distance import distance_km
-from ..core.network_intelligence import NetworkIntelligence, _airport_type_score
-from ..exceptions import AeroNavXError
+from ..core.network_intelligence import NetworkIntelligence
 
 
 class DelayCause(Enum):

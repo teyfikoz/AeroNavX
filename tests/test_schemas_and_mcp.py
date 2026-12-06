@@ -1,15 +1,11 @@
 """Tests for Pydantic schemas (v3.5.0) and MCP server tool functions."""
 from __future__ import annotations
 
-import pytest
-
 from aeronavx.schemas import (
     AirportSchema,
     DelayRiskSchema,
-    DistanceSchema,
     EmissionsSchema,
     HealthSchema,
-    NearestAirportSchema,
     WeatherSchema,
 )
 

@@ -11,7 +11,6 @@ from ..core.airports import get
 from ..core.delay_predictor import DelayPredictor
 from ..core.distance import distance
 from ..core.emissions import estimate_co2_kg_by_codes
-from ..schemas import AirportSchema, DelayRiskSchema, HealthSchema
 from ..core.emissions_advanced import (
     AircraftType,
     FuelType,
@@ -24,6 +23,7 @@ from ..core.routing import estimate_flight_time_hours
 from ..core.search import nearest_airports, search_airports_by_name
 from ..core.synthetic_routes import generate_route
 from ..exceptions import AeroNavXError
+from ..schemas import DelayRiskSchema, HealthSchema
 
 logger = logging.getLogger("aeronavx.api")
 
@@ -357,7 +357,8 @@ async def delay_risk(
 ):
     """Predict delay risk for a flight route."""
     try:
-        from datetime import datetime, timezone as _tz
+        from datetime import datetime
+        from datetime import timezone as _tz
         departure = None
         if hour is not None:
             now = datetime.now(_tz.utc)

@@ -33,7 +33,8 @@ from .core.airports import get as _get_airport
 from .core.delay_predictor import DelayPredictor
 from .core.distance import distance as _distance
 from .core.emissions_advanced import AircraftType, calculate_flight_emissions
-from .core.search import nearest_airports as _nearest, search_airports_by_name as _search
+from .core.search import nearest_airports as _nearest
+from .core.search import search_airports_by_name as _search
 from .schemas import (
     AirportSchema,
     DelayRiskSchema,
@@ -90,7 +91,6 @@ def calculate_distance(
     Returns:
         Distance in km, miles, and nautical miles, plus both airport details.
     """
-    from .core.distance import distance_km as _dkm, distance_mi as _dmi, distance_nmi as _dnmi
     from .core.airports import get as _get
 
     origin_ap = _get(origin, code_type=code_type)

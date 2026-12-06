@@ -28,7 +28,7 @@ class AirportSchema(BaseModel):
     model_config = {"from_attributes": True}
 
     @classmethod
-    def from_airport(cls, ap) -> "AirportSchema":
+    def from_airport(cls, ap) -> AirportSchema:
         return cls(
             iata_code=ap.iata_code,
             gps_code=ap.gps_code,
@@ -70,7 +70,7 @@ class DelayRiskSchema(BaseModel):
     summary: str
 
     @classmethod
-    def from_result(cls, r) -> "DelayRiskSchema":
+    def from_result(cls, r) -> DelayRiskSchema:
         return cls(
             origin=r.origin_iata,
             destination=r.destination_iata,

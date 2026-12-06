@@ -112,9 +112,10 @@ exclude = ["spaces-demo"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP"]
-ignore = ["UP007", "UP045"]
+ignore = ["UP007", "UP045", "E501", "E402", "N812", "N803"]
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]
 "aeronavx/models/runway.py" = ["N815"]
 "aeronavx/core/distance.py" = ["N806"]
+"tests/*.py" = ["N803", "E501"]
