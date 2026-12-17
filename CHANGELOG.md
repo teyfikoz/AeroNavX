@@ -2,6 +2,15 @@
 
 All notable changes to AeroNavX are documented here.
 
+## [4.1.1] - 2026-12-17
+
+### Fixed
+- `Runway.is_paved` / `get_paved_runways()` now recognise the OurAirports short surface codes `ASP` and `CON` (previously ~15k asphalt/concrete runways were reported as unpaved).
+- README examples corrected to match the real API: distance/geodesy functions take coordinates, `estimate_flight_time` and `route_distance` take `Airport` objects, `get_global_stats()` returns a dataclass, `iata_code` may be `None`; all documented outputs now match real values.
+
+### Added
+- `tests/test_readme_examples.py` executes every README Python block and checks documented outputs.
+
 ## [3.1.0] - 2026-02-28
 
 ### Added

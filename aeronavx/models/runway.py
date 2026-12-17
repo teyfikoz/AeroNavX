@@ -101,7 +101,8 @@ class Runway:
         """Check if runway surface is paved."""
         if not self.surface:
             return False
-        paved_surfaces = ["ASPH", "CONC", "ASPH-CONC", "CONC-ASPH", "PEM", "BIT"]
+        # "ASP"/"CON" are the most common OurAirports codes for asphalt/concrete.
+        paved_surfaces = ["ASP", "CON", "PEM", "BIT"]
         return any(s in self.surface.upper() for s in paved_surfaces)
 
     def as_dict(self) -> dict:

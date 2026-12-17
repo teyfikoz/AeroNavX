@@ -34,20 +34,24 @@ import aeronavx
 ist = aeronavx.get_airport("IST")   # Istanbul Airport
 jfk = aeronavx.get_airport("JFK")  # John F. Kennedy
 
-print(ist.name)         # Istanbul Airport
-print(ist.iso_country)  # TR
-print(ist.latitude_deg) # 41.275278
-print(ist.longitude_deg)# 28.751944
+print(ist.name)           # İstanbul Airport
+print(ist.iso_country)    # TR
+print(ist.latitude_deg)   # 41.261297
+print(ist.longitude_deg)  # 28.741951
 
-# Distance between two airports
-dist = aeronavx.distance_km("IST", "JFK")
-print(f"{dist:.0f} km")  # 9,390 km
+# Distance between two airports (functions take coordinates: lat1, lon1, lat2, lon2)
+dist = aeronavx.distance_km(*ist.coords(), *jfk.coords())
+print(f"{dist:,.0f} km")  # 8,027 km
 
-# Estimate flight time and CO2
-hours = aeronavx.estimate_flight_time("IST", "JFK")
+# Estimate flight time (takes Airport objects) and CO2 (takes IATA codes)
+hours = aeronavx.estimate_flight_time(ist, jfk)
 co2   = aeronavx.estimate_co2_kg_for_segment("IST", "JFK")
-print(f"Flight time: {hours:.1f}h | CO2: {co2:.0f} kg/pax")
+print(f"Flight time: {hours:.1f}h | CO2: {co2:.0f} kg/pax")  # Flight time: 9.6h | CO2: 923 kg/pax
 ```
+
+> Coordinates come from the bundled [OurAirports](https://ourairports.com/data/) dataset.
+> For IST/LTFM it stores 41.261297, 28.741951, roughly 1.7 km from the published
+> aerodrome reference point (≈41.2753, 28.7519).
 
 ---
 
@@ -72,6 +76,7 @@ print(f"Flight time: {hours:.1f}h | CO2: {co2:.0f} kg/pax")
 Trained on **1,168,277 real US flight records** from the Bureau of Transportation Statistics
 (Kaggle: `divyansh22/flight-delay-prediction`). No synthetic data, no guesswork.
 
+<!-- readme-test: skip -->
 ```python
 from aeronavx.ml_model import DelayModelLoader
 
@@ -107,15 +112,15 @@ ltba = aeronavx.get_by_icao("LTBA")  # Istanbul Ataturk (historical)
 
 # Fuzzy name search
 results = aeronavx.search_airports_by_name("heathrow")
-for ap in results:
-    print(f"{ap.iata_code:4s} {ap.name}")
-# LHR  Heathrow Airport
-# ...
+for ap in results[:2]:
+    print(f"{ap.iata_code or '-':4s} {ap.name}")  # iata_code is None for many airports
+# -    Heathrow Airport
+# LHR  London Heathrow Airport
 
 # Airport object attributes
 print(ist.iata_code)     # IST
 print(ist.gps_code)      # LTFM  (ICAO code stored in gps_code field)
-print(ist.elevation_ft)  # 325
+print(ist.elevation_ft)  # 325.0
 print(ist.type)          # large_airport
 print(ist.continent)     # EU
 ```
@@ -127,7 +132,7 @@ print(ist.continent)     # EU
 ```python
 import aeronavx
 
-# All distance units (pass IATA codes)
+# All distance units (pass coordinates)
 ist = aeronavx.get_airport("IST")
 syd = aeronavx.get_airport("SYD")
 
@@ -137,12 +142,16 @@ mi  = aeronavx.distance(ist.latitude_deg, ist.longitude_deg,
                          syd.latitude_deg, syd.longitude_deg, unit="mi")
 nmi = aeronavx.distance(ist.latitude_deg, ist.longitude_deg,
                          syd.latitude_deg, syd.longitude_deg, unit="nmi")
-print(f"{km:.0f} km / {mi:.0f} mi / {nmi:.0f} nmi")
-# 14,356 km / 8,922 mi / 7,751 nmi
+print(f"{km:,.0f} km / {mi:,.0f} mi / {nmi:,.0f} nmi")
+# 14,972 km / 9,303 mi / 8,084 nmi
 
-# Convenience wrappers accept IATA codes directly
-km2 = aeronavx.distance_km("IST", "JFK")
-print(f"IST → JFK: {km2:.0f} km")  # 9,390 km
+# Unit-specific wrappers also take coordinates
+jfk = aeronavx.get_airport("JFK")
+km2 = aeronavx.distance_km(*ist.coords(), *jfk.coords())
+print(f"IST → JFK: {km2:,.0f} km")  # IST → JFK: 8,027 km
+
+# Or use the Airport helper
+print(f"{ist.distance_to(jfk):,.0f} km")  # 8,027 km
 ```
 
 ---
@@ -152,16 +161,19 @@ print(f"IST → JFK: {km2:.0f} km")  # 9,390 km
 ```python
 import aeronavx
 
-# Initial bearing (true north = 0°)
-bearing = aeronavx.initial_bearing("IST", "JFK")
-print(f"Heading: {bearing:.1f}°")  # e.g. 318.4° (NNW)
+ist = aeronavx.get_airport("IST")
+jfk = aeronavx.get_airport("JFK")
 
-# Geographic midpoint
-mid = aeronavx.midpoint("IST", "JFK")
-print(f"Midpoint: {mid[0]:.2f}°N {mid[1]:.2f}°W")
+# Initial bearing (true north = 0°); geodesy functions take lat1, lon1, lat2, lon2
+bearing = aeronavx.initial_bearing(*ist.coords(), *jfk.coords())
+print(f"Heading: {bearing:.1f}°")  # Heading: 308.9°
 
-# Great-circle waypoints (n equally-spaced points)
-waypoints = aeronavx.great_circle_path("IST", "JFK", n=5)
+# Geographic midpoint (lat, lon)
+mid = aeronavx.midpoint(*ist.coords(), *jfk.coords())
+print(f"Midpoint: {mid[0]:.2f}, {mid[1]:.2f}")  # Midpoint: 54.20, -22.85
+
+# Great-circle waypoints (num_points equally-spaced points, endpoints included)
+waypoints = aeronavx.great_circle_path(*ist.coords(), *jfk.coords(), num_points=5)
 for lat, lon in waypoints:
     print(f"  {lat:.2f}, {lon:.2f}")
 ```
@@ -174,20 +186,21 @@ for lat, lon in waypoints:
 import aeronavx
 
 # Single nearest airport to a coordinate
+# (includes heliports and small fields, which often have no IATA code)
 nearest = aeronavx.nearest_airport(lat=41.0, lon=29.0)
-print(nearest.iata_code, nearest.name)
+print(nearest.name)  # Selimiye 1st Army Command Branch Heliport
 
 # N nearest airports
 top5 = aeronavx.nearest_airports(lat=51.5, lon=-0.1, n=5)
 for ap in top5:
-    print(f"{ap.iata_code:4s}  {ap.name}")
-# LHR   Heathrow Airport
-# LGW   Gatwick Airport
+    print(f"{ap.iata_code or '-':4s}  {ap.type:14s} {ap.name}")
+# -     heliport       The Royal London Hospital Helipad
+# -     heliport       King's College Hospital Helipad
 # ...
 
 # All airports within radius
 nearby = aeronavx.airports_within_radius(lat=41.0, lon=29.0, radius_km=100)
-print(f"Found {len(nearby)} airports within 100 km of Istanbul")
+print(f"Found {len(nearby)} airports within 100 km of Istanbul")  # Found 70 airports within 100 km of Istanbul
 ```
 
 ---
@@ -197,14 +210,14 @@ print(f"Found {len(nearby)} airports within 100 km of Istanbul")
 ```python
 import aeronavx
 
-# Total route distance
-legs = ["JFK", "LHR", "DXB", "SIN", "SYD"]
+# Total route distance (takes a sequence of Airport objects)
+legs = [aeronavx.get_airport(c) for c in ["JFK", "LHR", "DXB", "SIN", "SYD"]]
 total_km = aeronavx.route_distance(legs)
-print(f"Round-the-world: {total_km:.0f} km")  # ~19,000 km
+print(f"JFK-LHR-DXB-SIN-SYD: {total_km:,.0f} km")  # JFK-LHR-DXB-SIN-SYD: 23,178 km
 
-# Estimate flight time (assumes ~850 km/h + 45 min overhead per stop)
-hours = aeronavx.estimate_flight_time("IST", "NRT")
-print(f"IST → NRT: ~{hours:.1f} hours")
+# Estimate flight time in hours: great-circle distance / cruise speed (no taxi/stop overhead)
+hours = aeronavx.estimate_flight_time(aeronavx.get_airport("IST"), aeronavx.get_airport("NRT"))
+print(f"IST → NRT: {hours:.1f} hours")  # IST → NRT: 10.8 hours
 ```
 
 ---
@@ -216,12 +229,15 @@ import aeronavx
 
 # CO2 per passenger (economy class, ICAO methodology)
 co2 = aeronavx.estimate_co2_kg_for_segment("LHR", "JFK")
-print(f"LHR → JFK: {co2:.0f} kg CO2/pax")  # ~420 kg
+print(f"LHR → JFK: {co2:.0f} kg CO2/pax")  # LHR → JFK: 637 kg CO2/pax
 
 # Compare routes
 for dest in ["CDG", "DXB", "SIN", "NRT", "JFK"]:
     kg = aeronavx.estimate_co2_kg_for_segment("IST", dest)
     print(f"IST → {dest}: {kg:.0f} kg")
+# IST → CDG: 255 kg
+# IST → DXB: 348 kg
+# ...
 ```
 
 ---
@@ -234,21 +250,24 @@ import aeronavx
 # All runways for an airport
 runways = aeronavx.get_runways_by_airport("LTFM")   # Istanbul Airport ICAO
 for rwy in runways:
-    print(f"Runway {rwy.le_ident}/{rwy.he_ident}: {rwy.length_ft:,} ft, {rwy.surface}")
+    print(f"Runway {rwy.le_ident}/{rwy.he_ident}: {rwy.length_ft:,.0f} ft, {rwy.surface}")
+# Runway 16L/34R: 12,303 ft, ASP
+# ...
 
 # Longest runway
 longest = aeronavx.get_longest_runway("LTFM")
-print(f"Longest: {longest.length_ft:,} ft ({longest.length_ft * 0.3048:.0f} m)")
+print(f"Longest: {longest.length_ft:,.0f} ft ({longest.length_ft * 0.3048:.0f} m)")  # Longest: 13,451 ft (4100 m)
 
 # Only paved runways
 paved = aeronavx.get_paved_runways("KJFK")
-print(f"JFK paved runways: {len(paved)}")
+print(f"JFK paved runways: {len(paved)}")  # JFK paved runways: 4
 ```
 
 ---
 
 ## Live Weather (METAR / TAF)
 
+<!-- readme-test: skip -->
 ```python
 import aeronavx
 
@@ -272,20 +291,22 @@ import aeronavx
 
 # Country statistics (returns a CountryStats dataclass)
 turkey = aeronavx.get_country_stats("TR")
-print(f"Turkey: {turkey.total_airports} airports, {turkey.large_airports} large")
+print(f"Turkey: {turkey.total_airports} airports, {turkey.large_airports} large")  # Turkey: 392 airports, 8 large
 
 # Continent statistics
 eu_stats = aeronavx.get_continent_stats("EU")
-print(eu_stats)
+print(eu_stats.total_airports, eu_stats.countries_count)  # 12253 52
 
-# Global overview
+# Global overview (returns a GlobalStats dataclass; use .as_dict() for a dict)
 global_stats = aeronavx.get_global_stats()
-print(f"Total airports in database: {global_stats['total']:,}")  # 84,000+
+print(f"Total airports in database: {global_stats.total_airports:,}")  # Total airports in database: 84,225
 
 # Top 10 countries by airport count
 top_countries = aeronavx.get_top_countries_by_airports(n=10)
-for country, count in top_countries:
+for country, count in top_countries[:2]:
     print(f"  {country}: {count:,}")
+#   US: 32,276
+#   BR: 7,744
 
 # Top countries by large airports only
 top_large = aeronavx.get_top_countries_by_large_airports(n=5)

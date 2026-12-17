@@ -102,7 +102,7 @@ def clear_semantic_search_cache() -> None:
     _semantic_engine = None
 
 
-__version__ = "4.1.0"
+__version__ = "4.1.1"
 
 __all__ = [
     "Airport",

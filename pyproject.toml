@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aeronavx"
-version = "4.1.0"
+version = "4.1.1"
 description = "A production-grade AI Aviation SDK for airport data, flight geometry, network intelligence, emissions, and passenger experience."
 readme = "README.md"
 authors = [

@@ -714,6 +714,18 @@ def test_runway_is_paved_asph():
     assert r.is_paved is True
 
 
+def test_runway_is_paved_ourairports_codes():
+    from aeronavx.models.runway import Runway
+    for surface in ("ASP", "CON", "Concrete - Grooved"):
+        r = Runway(id=1, airport_ref=1, airport_ident="LTFM", surface=surface)
+        assert r.is_paved is True, surface
+
+
+def test_paved_runways_ltfm_uses_short_codes():
+    from aeronavx.core.runways import get_paved_runways
+    assert len(get_paved_runways("LTFM")) == 5
+
+
 def test_runway_is_paved_grass():
     from aeronavx.models.runway import Runway
     r = Runway(id=1, airport_ref=1, airport_ident="KJFK", surface="GRASS")
